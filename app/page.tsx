@@ -227,25 +227,23 @@ export default function Home() {
           </p>
         </header>
 
-        <div className="grid gap-6 xl:grid-cols-[420px_1fr]">
-          <div className="flex flex-col gap-6">
-            <FileUploadSection
-              selectedFile={selectedFile}
-              docBuffer={docBuffer}
-              onFilePick={handleFilePick}
-              onClear={handleClear}
-              onDrop={onDrop}
-            />
+        <div className="flex flex-col gap-6">
+          <FileUploadSection
+            selectedFile={selectedFile}
+            docBuffer={docBuffer}
+            onFilePick={handleFilePick}
+            onClear={handleClear}
+            onDrop={onDrop}
+          />
 
-            <ConversionForm
-              form={form}
-              isConverting={isConverting}
-              docBuffer={docBuffer}
-              onSubmit={onSubmit}
-              onSlugFocus={() => setSlugDirty(true)}
-              onPermalinkFocus={() => setPermalinkDirty(true)}
-            />
-          </div>
+          <ConversionForm
+            form={form}
+            isConverting={isConverting}
+            docBuffer={docBuffer}
+            onSubmit={onSubmit}
+            onSlugFocus={() => setSlugDirty(true)}
+            onPermalinkFocus={() => setPermalinkDirty(true)}
+          />
 
           <ConversionOutput
             finalHtml={finalHtml}
