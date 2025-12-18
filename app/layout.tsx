@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DOCX → Kajabi Converter | Schema + TOC Support",
+  title: "DOCX → Kajabi Converter | TOC Support",
   description:
-    "Convert Google Docs exports to Kajabi-ready HTML with schema markup, table of contents, and proper formatting. Drop in a DOCX file and get the exact markup Kajabi expects.",
+    "Convert Google Docs exports to Kajabi-ready HTML with table of contents and proper formatting. Drop in a DOCX file and get the exact markup Kajabi expects.",
   icons: {
     icon: [
       {

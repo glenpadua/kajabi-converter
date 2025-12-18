@@ -66,19 +66,6 @@ export const buildActionItems = (values: FormValues, conversion?: ConversionResu
     })
   }
 
-  if (!values.heroImages?.trim()) {
-    items.push("Add hero image URLs for schema.org image property.")
-  }
-
-  if (
-    values.faqEnabled &&
-    conversion &&
-    conversion.faqEntries.length === 0
-  ) {
-    items.push(
-      'Tag FAQ questions with "FAQ:" in the doc if you want the FAQ schema to populate.'
-    )
-  }
 
   if (
     !values.ctaHeadline &&

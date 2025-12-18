@@ -9,18 +9,16 @@ import type { ConversionResult } from "@/lib/converter"
 
 interface ConversionOutputProps {
   finalHtml: string
-  schemaJson: string
   conversion: ConversionResult | null
   actionItems: string[]
   diagnostics: string[]
-  onCopy: (value: string, type: "html" | "schema") => void
+  onCopy: (value: string, type: "html") => void
   onDownload: () => void
-  copiedItem: "html" | "schema" | null
+  copiedItem: "html" | null
 }
 
 export function ConversionOutput({
   finalHtml,
-  schemaJson,
   conversion,
   actionItems,
   diagnostics,
@@ -39,7 +37,7 @@ export function ConversionOutput({
         <div>
           <h2 className="text-lg font-semibold">Conversion output</h2>
           <p className="text-sm text-muted-foreground">
-            Copy the HTML into Kajabi and paste the schema inside the SEO tab.
+            Copy the HTML into Kajabi.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -51,15 +49,6 @@ export function ConversionOutput({
           >
             <Copy className="mr-1.5 size-4" />
             {copiedItem === "html" ? "Copied!" : "Copy HTML"}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onCopy(schemaJson, "schema")}
-            disabled={!schemaJson}
-          >
-            <Copy className="mr-1.5 size-4" />
-            {copiedItem === "schema" ? "Copied!" : "Copy schema"}
           </Button>
           <Button
             variant="outline"
@@ -97,17 +86,6 @@ export function ConversionOutput({
             className="min-h-[220px] max-h-[320px]"
           />
         </div>
-      </div>
-
-      <div className="rounded-xl border bg-background/50 p-4 flex flex-col gap-3">
-        <p className="font-medium">Schema JSON-LD</p>
-        <Separator className="my-2" />
-        <Textarea
-          value={schemaJson}
-          readOnly
-          rows={10}
-          className="min-h-[220px] max-h-[320px]"
-        />
       </div>
 
       <div className="rounded-xl border bg-background/50 p-4 flex flex-col gap-3">
@@ -159,7 +137,7 @@ export function ConversionOutput({
               </ul>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Use &quot;FAQ: Question text&quot; in the doc to unlock FAQ schema.
+                Use &quot;FAQ: Question text&quot; in the doc to extract FAQ entries.
               </p>
             )}
           </div>

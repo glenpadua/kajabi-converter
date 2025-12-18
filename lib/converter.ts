@@ -41,6 +41,9 @@ const defaultPalette: Required<ConversionPalette> = {
   hoverColor: "orange",
 }
 
+const KAJABI_BOX_STYLE =
+  "border: 2px solid #ccc; border-radius: 12px; padding: 20px; background-color: #f9f9f9; font-family: sans-serif; line-height: 1.6;"
+
 const normalizeColor = (value?: string) => {
   if (!value) return undefined
   return value.startsWith("#") ? value.toLowerCase() : value
@@ -112,6 +115,87 @@ const shouldSkipParagraphWrap = (p: HTMLParagraphElement) => {
   return Array.from(p.children).some((child) =>
     blockTags.has(child.tagName.toUpperCase())
   )
+}
+
+const BOX_START = "[[BOX]]"
+const BOX_END = "[[/BOX]]"
+const TOC_MARKER = "[[TOC]]"
+
+const applyBoxMarkers = (root: HTMLElement, doc: Document) => {
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  let startPlaceholder: Text | null = null
+
+  const wrapRange = (startNode: Text, endNode: Text) => {
+    const range = doc.createRange()
+    range.setStartAfter(startNode)
+    range.setEndBefore(endNode)
+    const contents = range.extractContents()
+    const box = doc.createElement("div")
+    box.setAttribute("style", KAJABI_BOX_STYLE)
+    box.appendChild(contents)
+    startNode.replaceWith(box)
+    endNode.remove()
+  }
+
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text
+    const value = node.nodeValue || ""
+
+    let idx = value.indexOf(BOX_START)
+    if (idx !== -1) {
+      // Split to isolate the marker text
+      const afterStart = node.splitText(idx)
+      afterStart.splitText(BOX_START.length)
+      afterStart.nodeValue = ""
+      if (!startPlaceholder) {
+        startPlaceholder = afterStart
+      }
+    }
+
+    const valueAfterStart = node.nodeValue || ""
+    idx = valueAfterStart.indexOf(BOX_END)
+    if (idx !== -1 && startPlaceholder) {
+      const afterEnd = node.splitText(idx)
+      afterEnd.splitText(BOX_END.length)
+      afterEnd.nodeValue = ""
+      wrapRange(startPlaceholder, afterEnd)
+      startPlaceholder = null
+    }
+  }
+}
+
+const insertToc = (root: HTMLElement, doc: Document, tocHtml: string) => {
+  if (!tocHtml) return false
+  const tempDiv = doc.createElement("div")
+  tempDiv.innerHTML = tocHtml
+  const tocOl = tempDiv.querySelector("ol")
+  if (!tocOl) return false
+
+  // Try explicit [[TOC]] marker
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text
+    const value = node.nodeValue || ""
+    const idx = value.indexOf(TOC_MARKER)
+    if (idx !== -1) {
+      const after = node.splitText(idx)
+      after.splitText(TOC_MARKER.length)
+      after.nodeValue = ""
+      node.parentNode?.insertBefore(tocOl, after)
+      return true
+    }
+  }
+
+  // Fallback: after first paragraph
+  const firstP = root.querySelector("p")
+  if (firstP && firstP.parentNode) {
+    firstP.parentNode.insertBefore(tocOl, firstP.nextSibling)
+    return true
+  }
+
+  // If no paragraphs, append to body
+  root.appendChild(tocOl)
+  return true
 }
 
 const styleNodes = (root: HTMLElement, palette: Required<ConversionPalette>) => {
@@ -483,6 +567,8 @@ export async function convertDocxToKajabi(
     })
   })
 
+  applyBoxMarkers(root, doc)
+
   styleNodes(root, palette)
 
   // Remove empty paragraphs after all styling (including those created by image replacement)
@@ -512,22 +598,9 @@ export async function convertDocxToKajabi(
     })
   })
 
-  // Insert TOC before the first h2 if requested
   if (includeToc && tocEntries.length > 0) {
-    const firstH2 = h2Headings.find((h) => {
-      const text = collapseWhitespace(h.textContent)
-      return Boolean(text)
-    })
-    if (firstH2) {
-      const tocHtml = buildTocHtml(tocEntries, palette)
-      const tempDiv = doc.createElement("div")
-      tempDiv.innerHTML = tocHtml
-      // Insert the ol element directly (not wrapped in div)
-      const tocOl = tempDiv.querySelector("ol")
-      if (tocOl) {
-        firstH2.parentNode?.insertBefore(tocOl, firstH2)
-      }
-    }
+    const tocHtml = buildTocHtml(tocEntries, palette)
+    insertToc(root, doc, tocHtml)
   }
 
   const faqEntries = extractFaqEntries(root)

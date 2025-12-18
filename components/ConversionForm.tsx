@@ -39,7 +39,7 @@ export function ConversionForm({
               <div>
                 <h2 className="text-lg font-semibold">Post metadata</h2>
                 <p className="text-sm text-muted-foreground">
-                  Headline, slug, and canonical URL for schema + TOC anchors.
+                  Headline, slug, and canonical URL for TOC anchors.
                 </p>
               </div>
               <FormField
@@ -140,82 +140,9 @@ export function ConversionForm({
 
             <div className="space-y-4">
               <div>
-                <h2 className="text-lg font-semibold">Search + schema</h2>
-                <p className="text-sm text-muted-foreground">
-                  Summary, section, keywords, and hero images for JSON-LD.
-                </p>
-              </div>
-              <FormField
-                control={form.control}
-                name="shortDescription"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Short description</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        rows={3}
-                        placeholder="Summarize the post in 1–2 sentences."
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="grid gap-4 md:grid-cols-2">
-                <FormField
-                  control={form.control}
-                  name="articleSection"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Article section</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Music Promotion" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="keywords"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Keywords (comma separated)</FormLabel>
-                      <FormControl>
-                        <Input placeholder="music marketing, kajabi" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <FormField
-                control={form.control}
-                name="heroImages"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Hero image URLs (one per line)</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        rows={3}
-                        placeholder="https://example.com/hero.jpg"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <Separator />
-
-            <div className="space-y-4">
-              <div>
                 <h2 className="text-lg font-semibold">Author + publisher</h2>
                 <p className="text-sm text-muted-foreground">
-                  Controls the attribution in JSON-LD.
+                  Controls the attribution.
                 </p>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
@@ -415,23 +342,6 @@ export function ConversionForm({
                       <FormLabel className="text-base">Generate TOC</FormLabel>
                       <p className="text-sm text-muted-foreground">
                         Anchored list that mirrors the Kajabi samples.
-                      </p>
-                    </div>
-                    <FormControl>
-                      <Switch checked={field.value} onCheckedChange={field.onChange} />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="faqEnabled"
-                render={({ field }) => (
-                  <FormItem className="flex items-center justify-between rounded-xl border px-4 py-3">
-                    <div>
-                      <FormLabel className="text-base">Include FAQ schema</FormLabel>
-                      <p className="text-sm text-muted-foreground">
-                        We&apos;ll use &quot;FAQ:&quot; headings inside the doc as question markers.
                       </p>
                     </div>
                     <FormControl>

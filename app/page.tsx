@@ -12,8 +12,7 @@ import { ConversionForm } from "@/components/ConversionForm"
 import { ConversionOutput } from "@/components/ConversionOutput"
 import { formSchema, type FormValues } from "@/components/types"
 import { convertDocxToKajabi, type ConversionResult } from "@/lib/converter"
-import { buildBlogPostingSchema } from "@/lib/schema"
-import { buildCtaBlock, buildActionItems, parseListInput } from "@/lib/conversion-utils"
+import { buildCtaBlock, buildActionItems } from "@/lib/conversion-utils"
 
 const now = new Date()
 const defaultDate = format(now, "yyyy-MM-dd'T'HH:mm")
@@ -23,13 +22,12 @@ export default function Home() {
   const [selectedFile, setSelectedFile] = useState<string>("")
   const [conversion, setConversion] = useState<ConversionResult | null>(null)
   const [finalHtml, setFinalHtml] = useState<string>("")
-  const [schemaJson, setSchemaJson] = useState<string>("")
   const [isConverting, setIsConverting] = useState(false)
   const [diagnostics, setDiagnostics] = useState<string[]>([])
   const [actionItems, setActionItems] = useState<string[]>([])
   const [slugDirty, setSlugDirty] = useState(false)
   const [permalinkDirty, setPermalinkDirty] = useState(false)
-  const [copiedItem, setCopiedItem] = useState<"html" | "schema" | null>(null)
+  const [copiedItem, setCopiedItem] = useState<"html" | null>(null)
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -39,9 +37,6 @@ export default function Home() {
       slug: "",
       siteBaseUrl: "https://www.greaserelease.co",
       permalink: "https://www.greaserelease.co/blog/draft-post",
-      shortDescription: "",
-      articleSection: "Music Marketing",
-      keywords: "music marketing, kajabi, docx converter",
       datePublished: defaultDate,
       dateModified: defaultDate,
       authorName: "GreaseRelease",
@@ -49,7 +44,6 @@ export default function Home() {
       publisherName: "GreaseRelease",
       publisherLogo:
         "https://kajabi-storefronts-production.kajabi-cdn.com/kajabi-storefronts-production/themes/3114391/settings_images/BtLwnseSSNy4zaLl61Cq_Grease_Release_Logo_Final_Stacked_Logo.png",
-      heroImages: "",
       ctaHeadline:
         "We at GreaseRelease, have a bunch of curators on our network who are looking for new & exciting music to push on their massive playlists. If you make music and want to reach a wider audience, check out our",
       ctaBody:
@@ -58,7 +52,6 @@ export default function Home() {
       ctaButtonUrl: "https://www.greaserelease.co/music-submission",
       brandColor: "#2c3e50",
       accentColor: "#576ced",
-      faqEnabled: true,
       includeToc: true,
     },
   })
@@ -89,7 +82,6 @@ export default function Home() {
   const resetOutputs = () => {
     setConversion(null)
     setFinalHtml("")
-    setSchemaJson("")
     setDiagnostics([])
     setActionItems([])
   }
@@ -141,35 +133,6 @@ export default function Home() {
       )
       setConversion(conversionResult)
 
-      const keywords = values.keywords
-        .split(",")
-        .map((token: string) => token.trim())
-        .filter(Boolean)
-      const heroImages = parseListInput(values.heroImages)
-
-      const schemaPayload = buildBlogPostingSchema(
-        {
-          headline: values.headline,
-          description: values.shortDescription,
-          articleSection: values.articleSection,
-          keywords,
-          permalink: values.permalink,
-          slug: values.slug,
-          authorName: values.authorName,
-          authorUrl: values.authorUrl,
-          publisherName: values.publisherName,
-          publisherLogo: values.publisherLogo,
-          heroImages,
-          datePublished: values.datePublished,
-          dateModified: values.dateModified,
-          language: "en",
-        },
-        {
-          wordCount: conversionResult.wordCount,
-          faqEntries: values.faqEnabled ? conversionResult.faqEntries : [],
-        }
-      )
-
       const ctaBlock = buildCtaBlock(values)
 
       const combinedHtml = [conversionResult.bodyHtml, ctaBlock]
@@ -177,7 +140,6 @@ export default function Home() {
         .join("\n\n")
 
       setFinalHtml(combinedHtml)
-      setSchemaJson(schemaPayload)
       setDiagnostics(conversionResult.warnings)
       setActionItems(buildActionItems(values, conversionResult))
     } catch (error) {
@@ -190,7 +152,7 @@ export default function Home() {
     }
   })
 
-  const handleCopy = (value: string, type: "html" | "schema") => {
+  const handleCopy = (value: string, type: "html") => {
     if (!value) return
     copy(value)
     setCopiedItem(type)
@@ -218,12 +180,11 @@ export default function Home() {
             Kajabi converter
           </p>
           <h1 className="font-semibold text-3xl">
-            DOCX → Kajabi converter with schema + TOC support
+            DOCX → Kajabi converter with TOC support
           </h1>
           <p className="text-muted-foreground">
             Drop in a Google Docs export, set your metadata, and copy the exact
-            markup Kajabi expects—including placeholder images, TOC anchors, and
-            JSON-LD.
+            markup Kajabi expects—including placeholder images and TOC anchors.
           </p>
         </header>
 
@@ -247,7 +208,6 @@ export default function Home() {
 
           <ConversionOutput
             finalHtml={finalHtml}
-            schemaJson={schemaJson}
             conversion={conversion}
             actionItems={actionItems}
             diagnostics={diagnostics}
